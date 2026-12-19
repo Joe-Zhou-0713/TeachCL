@@ -5,7 +5,10 @@ import os
 from openai import OpenAI
 
 
-MODEL_NAME = os.getenv("OPENAI_MODEL", "gpt-5.4")
+MODEL_NAME = "gpt-6.2-sol"
+DETECTOR_OPTIONS = {"reasoning": {"effort": "low"}}
+RESPONSE_OPTIONS = {"reasoning": {"effort": "low"}, "text": {"verbosity": "medium"}}
+MODEL_SETTINGS = {"model": MODEL_NAME, "detector": DETECTOR_OPTIONS, "response_generator": RESPONSE_OPTIONS}
 
 
 def _client():
@@ -18,7 +21,7 @@ def _client():
 def call_openai(system_prompt, user_input, response_format=None):
     """Call the configured model using the server's study key."""
     client = _client()
-    options = {"text": {"format": response_format}} if response_format else {}
+    options = {**DETECTOR_OPTIONS, "text": {"format": response_format}} if response_format else RESPONSE_OPTIONS
     response = client.responses.create(
         model=MODEL_NAME,
         instructions=system_prompt,
@@ -37,6 +40,7 @@ def stream_openai(system_prompt, user_input):
         instructions=system_prompt,
         input=user_input,
         stream=True,
+        **RESPONSE_OPTIONS,
     ) as stream:
         for event in stream:
             if event.type == "response.output_text.delta" and event.delta:

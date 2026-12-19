@@ -11,7 +11,7 @@ import streamlit as st
 from chatbot import prepare_turn, stream_reply, stream_continuation, REFLECTIONS
 from records import save_record, load_record, build_zip
 from state_logic import utc_now
-from llm_client import MODEL_NAME
+from llm_client import MODEL_NAME, MODEL_SETTINGS
 
 
 st.set_page_config(page_title="TeachCL Co-design Assistant", layout="centered")
@@ -127,6 +127,7 @@ if st.session_state.record is None:
             "condition": os.environ.get("RP_CONDITION", "AIS_ENABLED").strip().upper(),
             "study_phase": "TASK", "scenario_id": os.environ.get("RP_SCENARIO_ID", "PILOT"),
             "scenario_text": scenario_text, "model": MODEL_NAME,
+            "model_settings": MODEL_SETTINGS,
             "created_at": utc_now(), "status": "in_progress",
             "messages": [], "turns": [], "reflections": [], "errors": [], "ais_state": {},
             "pending_message": None,
@@ -139,6 +140,17 @@ if st.session_state.record is None:
     st.stop()
 
 record = st.session_state.record
+if record["status"] == "in_progress" and record.get("model_settings") != MODEL_SETTINGS:
+    st.warning("This saved session uses a different model configuration. Download its existing data and start a new conversation for this test.")
+    render_session_download(record)
+    if st.button("Start a new conversation"):
+        st.session_state.record = None
+        st.session_state.pending = None
+        st.session_state.prepared = None
+        if "session" in st.query_params:
+            del st.query_params["session"]
+        st.rerun()
+    st.stop()
 if record["scenario_text"]:
     with st.expander("Design scenario", expanded=not record["messages"]):
         st.markdown(record["scenario_text"])

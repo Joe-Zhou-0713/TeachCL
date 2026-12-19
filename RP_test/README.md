@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Set `OPENAI_API_KEY` in the environment or configure it in Streamlit secrets before starting. Set `OPENAI_MODEL` to select a different OpenAI model (default `gpt-5.4`). Never commit the API key or participant data.
+Set `OPENAI_API_KEY` in the environment or configure it in Streamlit secrets before starting. The pilot uses `gpt-6.2-sol` with `reasoning.effort=low` for both coding and chat, and `text.verbosity=medium` for chat. The model and settings are recorded in each new session's `model_settings`. Never commit the API key or participant data.
 
 ## GitHub and Streamlit Community Cloud
 
