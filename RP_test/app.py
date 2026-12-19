@@ -1,6 +1,8 @@
 """Standalone Streamlit pilot for the RP chatbot."""
 
 import copy
+import base64
+import json
 import os
 import uuid
 import streamlit as st
@@ -63,6 +65,36 @@ def display_response(chunks, visible_chunks):
     with st.chat_message("assistant"):
         st.write_stream(track_chunks(), cursor="▌")
     return "".join(visible_chunks)
+
+
+def render_session_download(record):
+    # Cloud's media-file endpoint can fail even after the ZIP is built. Send
+    # the current session's ZIP bytes with the UI and save them in the browser.
+    encoded = base64.b64encode(build_zip(record)).decode("ascii")
+    filename = json.dumps(record["session_run_id"] + ".zip")
+    st.info("Your test data is ready. Download the ZIP before closing this page.")
+    st.html(
+        f"""<button style="padding:0.6rem 1rem;border-radius:0.5rem;font:inherit;cursor:pointer;"
+                id="rp-download-session-zip">Download session data (ZIP)</button>
+        <script>
+        (() => {{
+            const button = document.getElementById('rp-download-session-zip');
+            if (!button) return;
+            button.onclick = () => {{
+                const bytes = Uint8Array.from(atob('{encoded}'), c => c.charCodeAt(0));
+                const url = URL.createObjectURL(new Blob([bytes], {{type: 'application/zip'}}));
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = {filename};
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 30000);
+            }};
+        }})();
+        </script>""",
+        unsafe_allow_javascript=True,
+    )
 
 
 @st.dialog("Reflection", width="medium", dismissible=False)
@@ -128,8 +160,7 @@ for message in record["messages"]:
 if record["status"] == "completed":
     st.success("This pilot session is complete.")
     if os.environ.get("RP_ALLOW_EXPORT", "true").lower() == "true":
-        st.download_button("Download session data", build_zip(record),
-                           file_name=record["session_run_id"] + ".zip", mime="application/zip")
+        render_session_download(record)
     if st.button("Start a new conversation"):
         st.session_state.record = None
         st.session_state.pending = None
