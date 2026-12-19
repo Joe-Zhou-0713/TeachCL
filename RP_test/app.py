@@ -2,6 +2,7 @@
 
 import copy
 import base64
+from html import escape
 import json
 import os
 import uuid
@@ -71,30 +72,19 @@ def render_session_download(record):
     # Cloud's media-file endpoint can fail even after the ZIP is built. Send
     # the current session's ZIP bytes with the UI and save them in the browser.
     encoded = base64.b64encode(build_zip(record)).decode("ascii")
-    filename = json.dumps(record["session_run_id"] + ".zip")
+    filename = escape(record["session_run_id"] + ".zip", quote=True)
     st.info("Your test data is ready. Download the ZIP before closing this page.")
-    st.html(
-        f"""<button style="padding:0.6rem 1rem;border-radius:0.5rem;font:inherit;cursor:pointer;"
-                id="rp-download-session-zip">Download session data (ZIP)</button>
-        <script>
-        (() => {{
-            const button = document.getElementById('rp-download-session-zip');
-            if (!button) return;
-            button.onclick = () => {{
-                const bytes = Uint8Array.from(atob('{encoded}'), c => c.charCodeAt(0));
-                const url = URL.createObjectURL(new Blob([bytes], {{type: 'application/zip'}}));
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = {filename};
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 30000);
-            }};
-        }})();
-        </script>""",
-        unsafe_allow_javascript=True,
+    st.iframe(
+        f"""<body style="margin:0;font:16px sans-serif">
+        <a id="rp-download-session-zip" href="data:application/zip;base64,{encoded}" download="{filename}"
+           style="display:inline-block;padding:0.6rem 1rem;background:#fff;color:#31333f;border:1px solid #ccc;
+                 border-radius:0.5rem;text-decoration:none;cursor:pointer">Download session data (ZIP)</a>
+        </body>""",
+        height=50,
     )
+    with st.expander("If the ZIP does not download"):
+        st.caption("Copy this complete session record and save it as a JSON file for the study team.")
+        st.code(json.dumps(record, ensure_ascii=False, indent=2), language="json")
 
 
 @st.dialog("Reflection", width="medium", dismissible=False)
