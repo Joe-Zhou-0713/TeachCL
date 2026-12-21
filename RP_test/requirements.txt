@@ -1,2 +1,0 @@
-streamlit==1.59.0
-openai==2.44.0
