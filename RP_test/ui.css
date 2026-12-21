@@ -1,0 +1,134 @@
+[data-testid="stChatMessage"] {
+    background: transparent;
+    padding: 0;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.6rem;
+}
+
+[data-testid="stChatMessageContent"] {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 88%;
+    background: #f0f1f3;
+    margin: 0;
+    align-self: flex-start;
+    padding: 10.4px 14px;
+    border-radius: 12px;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {
+    background: #e3effb;
+}
+
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] {
+    margin: 0;
+    display: flow-root;
+}
+
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] > :first-child {
+    margin-top: 0;
+}
+
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] > :last-child {
+    margin-bottom: 0;
+}
+
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] > [data-testid="stHeadingWithActionElements"]:first-child > :is(h1, h2, h3, h4, h5, h6) {
+    padding-top: 0;
+}
+
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] > [data-testid="stHeadingWithActionElements"]:last-child > :is(h1, h2, h3, h4, h5, h6) {
+    padding-bottom: 0;
+}
+
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] h1,
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] h2,
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] h3,
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] h4,
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] h5,
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] h6 {
+    font-size: 19.2px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.participant-message {
+    white-space: pre-wrap;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* The reflection screen is visually distinct from the ordinary conversation. */
+[data-testid="stDialog"][role="dialog"],
+[data-testid="stDialog"] [role="dialog"] {
+    background: #eef9f8;
+    color: #071d36;
+    border-radius: 14px;
+}
+
+[data-testid="stDialog"] [slot="title"] {
+    color: #071d36;
+    background: transparent;
+    font-size: clamp(22px, 3vw, 29px);
+    font-weight: 800;
+}
+
+[data-testid="stDialog"] [slot="title"]::before {
+    content: "💭";
+    color: #076e68;
+    margin-right: 0.5rem;
+}
+
+[data-testid="stDialog"] [data-testid="stMarkdownContainer"] p {
+    color: #071d36;
+    font-size: clamp(17px, 2.4vw, 21px);
+    line-height: 1.4;
+}
+
+[data-testid="stDialog"] [data-testid="stForm"] {
+    padding: 0;
+    border: 0;
+}
+
+[data-testid="stDialog"] [data-testid="stTextArea"] [data-baseweb="textarea"] {
+    background: #fff;
+    border: 1.5px solid #168f87;
+    border-radius: 12px;
+}
+
+[data-testid="stDialog"] textarea {
+    background: #fff;
+    color: #071d36;
+    font-size: 17px;
+}
+
+[data-testid="stDialog"] [data-testid="stFormSubmitButton"] {
+    display: flex;
+    justify-content: flex-end;
+}
+
+[data-testid="stDialog"] [data-testid="stFormSubmitButton"] button {
+    background: #076e68;
+    border-color: #076e68;
+    color: white;
+    border-radius: 10px;
+    min-height: 54px;
+    padding: 0.65rem 1.5rem;
+    font-weight: 700;
+}
+
+[data-testid="stDialog"] [data-testid="stFormSubmitButton"] button p {
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+}
